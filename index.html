@@ -395,8 +395,14 @@
     background: linear-gradient(rgba(28,18,11,.32), rgba(28,18,11,.32)), url("foto-profissional.jpg") center 14% / cover no-repeat;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 48%); mask-image: linear-gradient(90deg, transparent 0, #000 48%);
   }
+  #faq{ isolation: isolate; }
+  #faq::before{
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 52%; z-index: -1;
+    background: linear-gradient(rgba(28,18,11,.34), rgba(28,18,11,.34)), url("foto-leitura.jpg") center 22% / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 42%); mask-image: linear-gradient(90deg, transparent 0, #000 42%);
+  }
   @media (max-width: 760px){
-    #sobre::before{ width: 100%; opacity: .38; -webkit-mask-image: none; mask-image: none; }
+    #sobre::before, #faq::before{ width: 100%; opacity: .34; -webkit-mask-image: none; mask-image: none; }
   }
   @media print{ .stack{ position: static; box-shadow: none; } }
   .cover-pause{ position: absolute; right: clamp(16px, 3vw, 40px); bottom: clamp(16px, 3vh, 32px); z-index: 3; width: 38px; height: 38px; border-radius: 50%;
