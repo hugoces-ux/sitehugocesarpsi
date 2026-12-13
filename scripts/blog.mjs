@@ -104,6 +104,82 @@ async function fetchTranscript(videoId) {
   return "";
 }
 
+
+// ---------- Newsletter (Substack) ----------
+const ALLOWED = new Set(["p","h2","h3","h4","blockquote","ul","ol","li","strong","b","em","i","a","br","hr","img","figure","figcaption","pre","code"]);
+const DROP_BLOCK = /<(script|style|iframe|form|button|svg|noscript)\b[\s\S]*?<\/\1>/gi;
+const BAD_CLASS = /subscription-widget|button-wrapper|paywall|share-|footnote-anchor|install-substack|subscribe-widget|captioned-button/i;
+
+function sanitizeHtml(html) {
+  html = html.replace(DROP_BLOCK, "");
+  const out = [];
+  const stack = []; // pilha de divs: true = ignorar conteúdo
+  let skip = 0;
+  const re = /<(\/?)([a-zA-Z0-9]+)([^>]*)>|([^<]+)/g;
+  let m;
+  while ((m = re.exec(html))) {
+    if (m[4] !== undefined) { if (!skip) out.push(m[4]); continue; }
+    const closing = m[1] === "/";
+    let tag = m[2].toLowerCase();
+    const attrs = m[3] || "";
+    if (tag === "div" || tag === "span" || tag === "section" || tag === "picture" || tag === "source") {
+      if (tag === "div" || tag === "section") {
+        if (closing) { const bad = stack.pop(); if (bad) skip--; }
+        else if (!/\/\s*$/.test(attrs)) { const bad = BAD_CLASS.test(attrs); stack.push(bad); if (bad) skip++; }
+      }
+      continue;
+    }
+    if (skip) continue;
+    if (tag === "h1") tag = "h2";
+    if (tag === "h5" || tag === "h6") tag = "h4";
+    if (!ALLOWED.has(tag)) continue;
+    if (closing) { if (!["br", "hr", "img"].includes(tag)) out.push(`</${tag}>`); continue; }
+    if (tag === "a") {
+      const href = (attrs.match(/href="([^"]+)"/i) || [])[1] || "";
+      if (!/^(https?:|mailto:)/i.test(href)) { out.push("<a>"); continue; }
+      out.push(`<a href="${href}" rel="noopener">`);
+    } else if (tag === "img") {
+      const src = (attrs.match(/\ssrc="([^"]+)"/i) || [])[1] || "";
+      const alt = (attrs.match(/\salt="([^"]*)"/i) || [])[1] || "";
+      if (/^https:\/\//i.test(src)) out.push(`<img src="${src}" alt="${alt}" loading="lazy">`);
+    } else out.push(`<${tag}>`);
+  }
+  return out.join("").replace(/<p>\s*(&nbsp;|<br>)?\s*<\/p>/g, "").replace(/<a>([\s\S]*?)<\/a>/g, "$1");
+}
+
+const plain = (html) => decodeXml(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+
+function parseSubstack(xml) {
+  return xml.split("<item>").slice(1).map((it) => {
+    const get = (re) => (it.match(re) || [])[1] || "";
+    const html = sanitizeHtml(decodeXml(get(/<content:encoded>([\s\S]*?)<\/content:encoded>/)));
+    const link = decodeXml(get(/<link>([^<]+)<\/link>/)).trim();
+    return {
+      id: "substack:" + (link.split("/p/")[1] || link),
+      title: decodeXml(get(/<title>([\s\S]*?)<\/title>/)).trim(),
+      link,
+      published: new Date(get(/<pubDate>([^<]+)<\/pubDate>/)).toISOString(),
+      html,
+    };
+  });
+}
+
+async function fetchSubstack() {
+  const fx = fixture ? path.join(path.dirname(path.resolve(fixture)), "substack.xml") : null;
+  if (fx) return fs.existsSync(fx) ? parseSubstack(fs.readFileSync(fx, "utf8")) : [];
+  if (!CONFIG.substackFeed) return [];
+  const res = await fetch(CONFIG.substackFeed, { headers: { "User-Agent": "Mozilla/5.0" } });
+  if (!res.ok) throw new Error(`Feed da newsletter respondeu ${res.status}`);
+  return parseSubstack(await res.text());
+}
+
+function newsletterText(n) {
+  const first = (n.html.match(/<p>([\s\S]*?)<\/p>/) || [])[1] || "";
+  let resumo = plain(first);
+  if (resumo.length > 220) resumo = resumo.slice(0, 217).replace(/\s+\S*$/, "") + "...";
+  return { titulo: n.title, resumo: resumo || `Edição da newsletter Ruído Silencioso: ${n.title}.`, corpo: [], perguntas: [] };
+}
+
 // ---------- 2) Texto da página ----------
 const SYSTEM_PROMPT = `Você escreve páginas de blog para o site de Hugo César, psicólogo clínico (CRP 05/79287), a partir de um vídeo dele no YouTube.
 
@@ -215,7 +291,7 @@ function fallbackText(post) {
 function textSize(t) {
   return t.resumo.length + t.corpo.reduce((n, b) => n + b.p.length, 0) + t.perguntas.reduce((n, q) => n + q.r.length, 0);
 }
-const isThin = (p) => !p.transcript && textSize(p.text) < 700;
+const isThin = (p) => (p.html ? plain(p.html).length < 700 : !p.transcript && textSize(p.text) < 700);
 
 // ---------- 3) Páginas ----------
 const HEAD_FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">`;
@@ -259,7 +335,52 @@ ${footer}
 `;
 }
 
+
+function renderNewsletter(post) {
+  const url = `${SITE}/blog/${post.slug}`;
+  const t = post.text;
+  const desc = t.resumo.length > 155 ? t.resumo.slice(0, 152).replace(/\s+\S*$/, "") + "..." : t.resumo;
+  const author = { "@type": "Person", "@id": AUTHOR.id, name: AUTHOR.name, url: SITE + "/" };
+  const graph = [
+    {
+      "@type": "BlogPosting",
+      "@id": url + "#post",
+      headline: t.titulo,
+      description: t.resumo,
+      datePublished: post.published,
+      dateModified: post.updated || post.published,
+      inLanguage: "pt-BR",
+      mainEntityOfPage: url,
+      author,
+      publisher: { "@id": AUTHOR.id },
+      isPartOf: { "@type": "Blog", "@id": SITE + "/blog#blog", name: "Blog de Hugo César", url: SITE + "/blog" },
+      sameAs: post.link,
+      articleBody: plain(post.html).slice(0, 5000),
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Início", item: SITE + "/" },
+        { "@type": "ListItem", position: 2, name: "Blog", item: SITE + "/blog" },
+        { "@type": "ListItem", position: 3, name: t.titulo, item: url },
+      ],
+    },
+  ];
+  const body = `<p class="bl-crumb"><a href="/">Início</a> / <a href="/blog">Blog</a></p>
+<article>
+<h1>${esc(t.titulo)}</h1>
+<p class="bl-meta">Newsletter Ruído Silencioso · Por ${AUTHOR.name}, psicólogo clínico (${AUTHOR.crp}) · <time datetime="${post.published}">${dateBR(post.published)}</time></p>
+<div class="bl-news">
+${post.html}
+</div>
+<div class="bl-cta"><p>Receba as próximas edições da newsletter Ruído Silencioso por e-mail, ou converse comigo em psicoterapia (adolescentes 16+ e adultos, 100% online).</p><a href="https://ruidosilencioso.substack.com/" rel="noopener">Assinar a newsletter</a> <a href="https://forms.gle/FozsHnwTb6gfpxmg8" rel="noopener">Psicoterapia comigo</a></div>
+<p class="bl-note">Este conteúdo é informativo e não substitui avaliação ou acompanhamento com um profissional. <a href="${post.link}" rel="noopener">Ver a edição original no Substack</a>.</p>
+</article>`;
+  return pageShell({ title: `${t.titulo} | Hugo César`, desc, url, image: `${SITE.replace("://", "://www.")}/og-image.jpg`, ld: { "@context": "https://schema.org", "@graph": graph }, body, noindex: isThin(post) });
+}
+
 function renderPost(post) {
+  if (post.source === "substack") return renderNewsletter(post);
   const url = `${SITE}/blog/${post.slug}`;
   const thumb = `https://i.ytimg.com/vi/${post.videoId}/maxresdefault.jpg`;
   const t = post.text;
@@ -344,7 +465,7 @@ function renderIndex(allPosts) {
   const url = `${SITE}/blog`;
   const items = posts
     .map(
-      (p) => `<li><time datetime="${p.published}">${dateBR(p.published)}</time><a class="t" href="/blog/${p.slug}">${esc(p.text.titulo)}</a><p>${esc(p.text.resumo)}</p></li>`
+      (p) => `<li><time datetime="${p.published}">${p.source === "substack" ? "Newsletter · " : "Vídeo · "}${dateBR(p.published)}</time><a class="t" href="/blog/${p.slug}">${esc(p.text.titulo)}</a><p>${esc(p.text.resumo)}</p></li>`
     )
     .join("\n");
   const desc = "Textos e vídeos de Hugo César, psicólogo clínico, sobre psicoterapia, saúde mental e psicologia baseada em evidências.";
@@ -415,7 +536,7 @@ function build(allPosts) {
 
 // ---------- principal ----------
 const posts = readPosts();
-const known = new Set(posts.map((p) => p.videoId));
+const known = new Set(posts.map((p) => p.videoId || p.id));
 let feed = [];
 try {
   feed = await fetchFeed();
@@ -434,7 +555,31 @@ for (const v of novos) {
   posts.push(post);
 }
 
+let newsletters = [];
+try {
+  newsletters = await fetchSubstack();
+} catch (err) {
+  console.warn("Aviso:", err.message);
+}
+let novasNews = 0;
+for (const n of newsletters) {
+  const existing = posts.find((p) => p.id === n.id);
+  if (existing) {
+    // mantém o texto atualizado caso a edição tenha sido corrigida no Substack
+    if (existing.html !== n.html && n.html) { existing.html = n.html; existing.text = newsletterText(existing); existing.updated = new Date().toISOString(); }
+    continue;
+  }
+  console.log("Nova newsletter:", n.title);
+  const post = { source: "substack", ...n };
+  post.text = newsletterText(post);
+  let slug = "newsletter-" + (slugify(n.title) || "edicao");
+  if (posts.some((p) => p.slug === slug)) slug += "-" + n.published.slice(0, 10);
+  post.slug = slug;
+  posts.push(post);
+  novasNews++;
+}
+
 posts.sort((a, b) => b.published.localeCompare(a.published));
 writePosts(posts);
 build(posts);
-console.log(`Blog pronto: ${posts.length} página(s), ${novos.length} nova(s).`);
+console.log(`Blog pronto: ${posts.length} página(s), ${novos.length} vídeo(s) e ${novasNews} newsletter(s) novos.`);

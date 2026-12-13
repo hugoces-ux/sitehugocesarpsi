@@ -4,5 +4,6 @@
   "youtubeChannelId": "",
   "model": "claude-sonnet-5-5",
   "maxNewPerRun": 10,
-  "geminiModel": "gemini-3.6-flash"
+  "geminiModel": "gemini-3.6-flash",
+  "substackFeed": "https://ruidosilencioso.substack.com/feed"
 }

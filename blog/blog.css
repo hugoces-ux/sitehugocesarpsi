@@ -37,3 +37,11 @@ details p{ color:var(--ink-soft); font-size:15px; }
 .bl-list a.t:hover{ color:var(--brown); }
 .bl-list p{ margin:8px 0 0; color:var(--ink-soft); font-size:15px; }
 .bl-list time{ font-size:13px; color:var(--ink-soft); }
+.bl-news{ font-size:18px; }
+.bl-news img{ max-width:100%; height:auto; display:block; margin:24px 0; }
+.bl-news blockquote{ margin:26px 0; padding:2px 0 2px 20px; border-left:3px solid var(--brown); font-family:'Libre Caslon Text',Georgia,serif; font-size:21px; line-height:1.5; }
+.bl-news h2,.bl-news h3{ margin-top:38px; }
+.bl-news hr{ border:0; border-top:1px solid var(--line); margin:36px 0; }
+.bl-news figure{ margin:0; }
+.bl-news figcaption{ font-size:13px; color:var(--ink-soft); }
+.bl-cta a + a{ margin-left:10px; background:transparent; color:#C9AE8C; border:1px solid #C9AE8C; }
