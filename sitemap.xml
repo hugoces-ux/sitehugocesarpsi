@@ -11,4 +11,8 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <!-- blog:start -->
+  <url><loc>https://hugocesarpsi.com.br/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+
+<!-- blog:end -->
 </urlset>

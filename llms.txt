@@ -23,5 +23,10 @@
 ## Para psicólogos e estudantes
 - Acompanhamento Digital para Profissionais e Estudantes de Psicologia e ebook sobre criação de conteúdo, ambos descritos no site oficial.
 
+<!-- blog:start -->
+## Blog
+- [Blog de Hugo César](https://hugocesarpsi.com.br/blog): textos e vídeos sobre psicoterapia e saúde mental.
+<!-- blog:end -->
+
 ## Aviso
 Conteúdo informativo, que não substitui atendimento psicológico.
