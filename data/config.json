@@ -1,0 +1,7 @@
+{
+  "site": "https://hugocesarpsi.com.br",
+  "youtubeHandle": "hugocesarpsi",
+  "youtubeChannelId": "",
+  "model": "claude-sonnet-5-5",
+  "maxNewPerRun": 10
+}
