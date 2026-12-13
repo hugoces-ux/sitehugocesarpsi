@@ -127,9 +127,60 @@ Formato: responda APENAS com JSON válido, sem texto antes ou depois, neste form
 }
 O corpo deve ter de 3 a 5 blocos e as perguntas de 3 a 4 itens.`;
 
-async function writeWithAI(post) {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const cleanDash = (s) => String(s).replace(/\s*[—–]\s*/g, ", ");
+
+function normalize(json) {
+  if (!json.titulo || !json.resumo || !Array.isArray(json.corpo)) throw new Error("JSON incompleto");
+  return {
+    titulo: cleanDash(json.titulo),
+    resumo: cleanDash(json.resumo),
+    corpo: json.corpo.map((b) => ({ h: b.h ? cleanDash(b.h) : "", p: cleanDash(b.p) })),
+    perguntas: (json.perguntas || []).map((q) => ({ p: cleanDash(q.p), r: cleanDash(q.r) })),
+  };
+}
+
+function parseJson(txt) {
+  return JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+}
+
+// Gemini assiste o vídeo pelo link do YouTube (gratuito, sem precisar de transcrição)
+async function writeWithGemini(post) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return null;
+  const prompt = `Assista a este vídeo e escreva a página do blog sobre ele, seguindo as regras do sistema.\nTítulo do vídeo: ${post.title}\nDescrição: ${post.description.slice(0, 1500)}`;
+  for (let tentativa = 1; tentativa <= 3; tentativa++) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${CONFIG.geminiModel}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": key, "content-type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: SYSTEM_PROMPT.replace("a partir de um vídeo dele no YouTube", "a partir do vídeo dele no YouTube, que você vai assistir (use a fala do vídeo como fonte)").replace("Use SOMENTE o que está na transcrição e na descrição do vídeo.", "Use SOMENTE o que é dito no vídeo e está na descrição.") }] },
+          contents: [{ parts: [{ file_data: { file_uri: `https://www.youtube.com/watch?v=${post.videoId}` } }, { text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
+        }),
+      });
+      if (res.status === 429 || res.status >= 500) {
+        console.warn(`Gemini ${res.status} (tentativa ${tentativa}); esperando...`);
+        await sleep(20000 * tentativa);
+        continue;
+      }
+      if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
+      const data = await res.json();
+      const txt = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+      return normalize(parseJson(txt));
+    } catch (err) {
+      console.warn(`Gemini falhou para ${post.videoId}: ${err.message}`);
+      if (tentativa === 3) return null;
+      await sleep(5000);
+    }
+  }
+  return null;
+}
+
+async function writeWithAnthropic(post) {
   const key = process.env.ANTHROPIC_API_KEY;
-  if (!key || fixture) return null;
+  if (!key) return null;
   const user = `Título do vídeo: ${post.title}\n\nDescrição:\n${post.description.slice(0, 3000)}\n\nTranscrição:\n${(post.transcript || "(indisponível)").slice(0, 60000)}`;
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -139,20 +190,16 @@ async function writeWithAI(post) {
     });
     if (!res.ok) throw new Error(`API ${res.status}: ${(await res.text()).slice(0, 200)}`);
     const data = await res.json();
-    const txt = data.content.map((c) => c.text || "").join("");
-    const json = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
-    if (!json.titulo || !json.resumo || !Array.isArray(json.corpo)) throw new Error("JSON incompleto");
-    const clean = (s) => String(s).replace(/\s*[—–]\s*/g, ", ");
-    return {
-      titulo: clean(json.titulo),
-      resumo: clean(json.resumo),
-      corpo: json.corpo.map((b) => ({ h: b.h ? clean(b.h) : "", p: clean(b.p) })),
-      perguntas: (json.perguntas || []).map((q) => ({ p: clean(q.p), r: clean(q.r) })),
-    };
+    return normalize(parseJson(data.content.map((c) => c.text || "").join("")));
   } catch (err) {
     console.warn(`IA falhou para ${post.videoId}: ${err.message}`);
     return null;
   }
+}
+
+async function writeWithAI(post) {
+  if (fixture) return null;
+  return (await writeWithGemini(post)) || (await writeWithAnthropic(post));
 }
 
 function fallbackText(post) {

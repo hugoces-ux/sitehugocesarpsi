@@ -3,5 +3,6 @@
   "youtubeHandle": "hugocesarpsi",
   "youtubeChannelId": "",
   "model": "claude-sonnet-5-5",
-  "maxNewPerRun": 10
+  "maxNewPerRun": 10,
+  "geminiModel": "gemini-3.6-flash"
 }

@@ -23,6 +23,7 @@ jobs:
 
       - name: Buscar vídeos novos e gerar páginas
         env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: node scripts/blog.mjs
 
