@@ -164,13 +164,19 @@ function fallbackText(post) {
   return { titulo: post.title, resumo, corpo: paras.slice(1, 5).map((p) => ({ h: "", p })), perguntas: [] };
 }
 
+// Página "fina": sem transcrição nem texto suficiente. Fica fora do Google, do sitemap, do llms.txt e da lista.
+function textSize(t) {
+  return t.resumo.length + t.corpo.reduce((n, b) => n + b.p.length, 0) + t.perguntas.reduce((n, q) => n + q.r.length, 0);
+}
+const isThin = (p) => !p.transcript && textSize(p.text) < 700;
+
 // ---------- 3) Páginas ----------
 const HEAD_FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">`;
 
 const header = `<header class="bl-head"><div class="bl-head-in"><a class="bl-logo" href="/">Hugo César</a><nav class="bl-nav"><a href="/blog">Blog</a><a href="/">Voltar ao site</a></nav></div></header>`;
 const footer = `<footer class="bl-foot"><div class="bl-wrap">© ${new Date().getFullYear()} Hugo César. HC Gestão e Serviços de Psicologia e Saúde Mental · CNPJ 63.090.902/0001-86<br>Conteúdo informativo, que não substitui atendimento psicológico.</div></footer>`;
 
-function pageShell({ title, desc, url, image, ld, body, type = "article" }) {
+function pageShell({ title, desc, url, image, ld, body, type = "article", noindex = false }) {
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -179,7 +185,7 @@ function pageShell({ title, desc, url, image, ld, body, type = "article" }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="robots" content="${noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}">
 <meta name="author" content="${AUTHOR.name}">
 <meta property="og:type" content="${type}">
 <meta property="og:locale" content="pt_BR">
@@ -283,10 +289,11 @@ ${transcript}
 <p class="bl-note">Este conteúdo é informativo e não substitui avaliação ou acompanhamento com um profissional. <a href="https://www.youtube.com/watch?v=${post.videoId}" rel="noopener">Ver o vídeo original no YouTube</a>.</p>
 </article>`;
 
-  return pageShell({ title: `${t.titulo} | Hugo César`, desc, url, image: thumb, ld: { "@context": "https://schema.org", "@graph": graph }, body });
+  return pageShell({ title: `${t.titulo} | Hugo César`, desc, url, image: thumb, ld: { "@context": "https://schema.org", "@graph": graph }, body, noindex: isThin(post) });
 }
 
-function renderIndex(posts) {
+function renderIndex(allPosts) {
+  const posts = allPosts.filter((p) => !isThin(p));
   const url = `${SITE}/blog`;
   const items = posts
     .map(
@@ -322,7 +329,7 @@ function renderIndex(posts) {
 <ul class="bl-list">
 ${items || "<li>Em breve, os primeiros textos.</li>"}
 </ul>`;
-  return pageShell({ title: "Blog | Hugo César, Psicólogo Clínico", desc, url, image: `${SITE.replace("://", "://www.")}/og-image.jpg`, ld, body, type: "website" });
+  return pageShell({ title: "Blog | Hugo César, Psicólogo Clínico", desc, url, image: `${SITE.replace("://", "://www.")}/og-image.jpg`, ld, body, type: "website", noindex: posts.length === 0 });
 }
 
 function replaceBlock(file, start, end, content) {
@@ -338,17 +345,18 @@ function replaceBlock(file, start, end, content) {
   fs.writeFileSync(file, s);
 }
 
-function build(posts) {
+function build(allPosts) {
+  const posts = allPosts.filter((p) => !isThin(p));
   fs.mkdirSync(path.join(ROOT, "blog"), { recursive: true });
-  for (const p of posts) {
+  for (const p of allPosts) {
     const dir = path.join(ROOT, "blog", p.slug);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "index.html"), renderPost(p));
   }
-  fs.writeFileSync(path.join(ROOT, "blog/index.html"), renderIndex(posts));
+  fs.writeFileSync(path.join(ROOT, "blog/index.html"), renderIndex(allPosts));
 
   const sm =
-    `  <url><loc>${SITE}/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n` +
+    (posts.length ? `  <url><loc>${SITE}/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>\n` : "") +
     posts
       .map((p) => `  <url><loc>${SITE}/blog/${p.slug}</loc><lastmod>${(p.updated || p.published).slice(0, 10)}</lastmod><priority>0.6</priority></url>`)
       .join("\n");

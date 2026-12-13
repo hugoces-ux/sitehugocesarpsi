@@ -12,16 +12,6 @@
     <priority>0.7</priority>
   </url>
   <!-- blog:start -->
-  <url><loc>https://hugocesarpsi.com.br/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hugocesarpsi.com.br/blog/curtindo-meu-dia-ruim-porque-cansei-de-fugir-de-todos-os-outros</loc><lastmod>2026-11-25</lastmod><priority>0.6</priority></url>
-  <url><loc>https://hugocesarpsi.com.br/blog/me-de-12-minutos-finja-que-esta-em-uma-sessao-de-terapia</loc><lastmod>2026-11-20</lastmod><priority>0.6</priority></url>
-  <url><loc>https://hugocesarpsi.com.br/blog/a-melhor-parte-da-sua-vida-e-simples-jiu-amigos-e-reflexao</loc><lastmod>2026-11-09</lastmod><priority>0.6</priority></url>
-  <url><loc>https://hugocesarpsi.com.br/blog/a-timidez-dos-20-aos-30-anos</loc><lastmod>2026-10-26</lastmod><priority>0.6</priority></url>
-  <url><loc>https://hugocesarpsi.com.br/blog/cada-fase-sua-foi-necessaria-reflexao-jiu-jitsu-e-rotina</loc><lastmod>2026-10-09</lastmod><priority>0.6</priority></url>
-  <url><loc>https://hugocesarpsi.com.br/blog/isso-vai-acabar-com-seu-namoro-casamento</loc><lastmod>2026-05-05</lastmod><priority>0.6</priority></url>
-  <url><loc>https://hugocesarpsi.com.br/blog/a-maior-burrice-que-voce-pode-fazer-com-20-e-poucos-anos</loc><lastmod>2026-04-24</lastmod><priority>0.6</priority></url>
-  <url><loc>https://hugocesarpsi.com.br/blog/24-horas-com-um-psicologo-atendimentos-jiu-jitsu-reflexao-cafe</loc><lastmod>2026-04-03</lastmod><priority>0.6</priority></url>
-  <url><loc>https://hugocesarpsi.com.br/blog/sobre-adultos-sem-hobbies</loc><lastmod>2026-03-25</lastmod><priority>0.6</priority></url>
-  <url><loc>https://hugocesarpsi.com.br/blog/nao-e-voce-e-seus-20-e-poucos-anos</loc><lastmod>2025-11-27</lastmod><priority>0.6</priority></url>
+
 <!-- blog:end -->
 </urlset>

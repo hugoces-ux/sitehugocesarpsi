@@ -26,16 +26,6 @@
 <!-- blog:start -->
 ## Blog
 - [Blog de Hugo César](https://hugocesarpsi.com.br/blog): textos e vídeos sobre psicoterapia e saúde mental.
-- [Curtindo meu dia ruim porque cansei de fugir de todos os outros](https://hugocesarpsi.com.br/blog/curtindo-meu-dia-ruim-porque-cansei-de-fugir-de-todos-os-outros): terapia comigo: seja atendido(a) na BeHealth: minha newsletter: outra
-- [me dê 12 minutos... finja que está em uma sessão de terapia](https://hugocesarpsi.com.br/blog/me-de-12-minutos-finja-que-esta-em-uma-sessao-de-terapia): terapia comigo: minha newsletter: outra
-- [A melhor parte da sua vida é simples | jiu, amigos e reflexão](https://hugocesarpsi.com.br/blog/a-melhor-parte-da-sua-vida-e-simples-jiu-amigos-e-reflexao): terapia comigo: minha newsletter: outra
-- [a TIMIDEZ dos 20 aos 30 anos](https://hugocesarpsi.com.br/blog/a-timidez-dos-20-aos-30-anos): terapia comigo: minha newsletter: outra
-- [cada fase sua foi necessária | reflexão, jiu-jitsu e rotina](https://hugocesarpsi.com.br/blog/cada-fase-sua-foi-necessaria-reflexao-jiu-jitsu-e-rotina): terapia comigo: minha newsletter: outra rede:
-- [isso vai acabar com seu namoro/casamento](https://hugocesarpsi.com.br/blog/isso-vai-acabar-com-seu-namoro-casamento): terapia comigo: minha newsletter: outra
-- [a MAIOR BURRICE que você pode fazer com 20 e poucos anos](https://hugocesarpsi.com.br/blog/a-maior-burrice-que-voce-pode-fazer-com-20-e-poucos-anos): terapia comigo: minha newsletter: outra
-- [24 Horas Com um Psicólogo | Atendimentos, jiu-jítsu, reflexão, café](https://hugocesarpsi.com.br/blog/24-horas-com-um-psicologo-atendimentos-jiu-jitsu-reflexao-cafe): terapia comigo: minha newsletter: outra
-- [sobre adultos sem hobbies](https://hugocesarpsi.com.br/blog/sobre-adultos-sem-hobbies): terapia comigo: minha newsletter: outra
-- [NÃO É VOCÊ, é seus 20 e poucos anos](https://hugocesarpsi.com.br/blog/nao-e-voce-e-seus-20-e-poucos-anos): terapia comigo: minha newsletter: outra
 <!-- blog:end -->
 
 ## Aviso
