@@ -164,13 +164,43 @@ function parseSubstack(xml) {
   });
 }
 
-async function fetchSubstack() {
+const BROWSER_HEADERS = {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+  Accept: "application/rss+xml, application/xml, application/json, text/xml;q=0.9, */*;q=0.8",
+  "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
+};
+
+async function fetchSubstack(knownIds = new Set()) {
   const fx = fixture ? path.join(path.dirname(path.resolve(fixture)), "substack.xml") : null;
   if (fx) return fs.existsSync(fx) ? parseSubstack(fs.readFileSync(fx, "utf8")) : [];
   if (!CONFIG.substackFeed) return [];
-  const res = await fetch(CONFIG.substackFeed, { headers: { "User-Agent": "Mozilla/5.0" } });
-  if (!res.ok) throw new Error(`Feed da newsletter respondeu ${res.status}`);
-  return parseSubstack(await res.text());
+  const base = new URL(CONFIG.substackFeed).origin;
+  const erros = [];
+  try {
+    const res = await fetch(CONFIG.substackFeed, { headers: BROWSER_HEADERS });
+    if (res.ok) return parseSubstack(await res.text());
+    erros.push(`feed ${res.status}`);
+  } catch (e) { erros.push("feed " + e.message); }
+  try {
+    const lista = await fetch(`${base}/api/v1/archive?sort=new&limit=50`, { headers: BROWSER_HEADERS });
+    if (!lista.ok) throw new Error(`archive ${lista.status}`);
+    const itens = await lista.json();
+    const out = [];
+    for (const it of itens) {
+      if (it.type && it.type !== "newsletter") continue;
+      if (it.audience && it.audience !== "everyone") continue;
+      const id = "substack:" + it.slug;
+      if (knownIds.has(id)) continue;
+      const r = await fetch(`${base}/api/v1/posts/${it.slug}`, { headers: BROWSER_HEADERS });
+      if (!r.ok) { erros.push(`post ${it.slug} ${r.status}`); continue; }
+      const d = await r.json();
+      const html = sanitizeHtml(d.body_html || "");
+      if (html) out.push({ id, title: d.title || it.title, link: d.canonical_url || it.canonical_url, published: new Date(d.post_date || it.post_date).toISOString(), html });
+      await new Promise((r2) => setTimeout(r2, 1500));
+    }
+    return out;
+  } catch (e) { erros.push(e.message); }
+  throw new Error("Newsletter indisponível (" + erros.join("; ") + ")");
 }
 
 function newsletterText(n) {
@@ -557,7 +587,7 @@ for (const v of novos) {
 
 let newsletters = [];
 try {
-  newsletters = await fetchSubstack();
+  newsletters = await fetchSubstack(new Set(posts.filter((p) => p.id).map((p) => p.id)));
 } catch (err) {
   console.warn("Aviso:", err.message);
 }
