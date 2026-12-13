@@ -591,6 +591,13 @@ try {
 } catch (err) {
   console.warn("Aviso:", err.message);
 }
+// edições importadas manualmente (quando o Substack bloqueia o servidor)
+const manualFile = path.join(path.dirname(POSTS_FILE), "newsletters-manual.json");
+if (fs.existsSync(manualFile)) {
+  const manual = JSON.parse(fs.readFileSync(manualFile, "utf8"));
+  const ids = new Set(newsletters.map((n) => n.id));
+  for (const m of manual) if (!ids.has(m.id)) newsletters.push(m);
+}
 let novasNews = 0;
 for (const n of newsletters) {
   const existing = posts.find((p) => p.id === n.id);
