@@ -327,7 +327,7 @@ const isThin = (p) => (p.html ? plain(p.html).length < 700 : !p.transcript && te
 // ---------- 3) Páginas ----------
 const HEAD_FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">`;
 
-const header = `<header class="bl-head"><div class="bl-head-in"><a class="bl-logo" href="/">Hugo César</a><nav class="bl-nav"><a href="/blog">Blog</a><a href="/sobre">Sobre</a><a href="/">Voltar ao site</a></nav></div></header>`;
+const header = `<header class="bl-pill"><a class="bl-h" href="/" aria-label="Voltar ao site">H</a><nav><a href="/">início</a><a href="/sobre">perfil</a><a href="/blog">blog</a><a href="/estudo">estudo</a></nav><a class="bl-ct" href="/#contato">contato</a></header>`;
 const footer = `<footer class="bl-foot"><div class="bl-wrap">© ${new Date().getFullYear()} Hugo César. HC Gestão e Serviços de Psicologia e Saúde Mental · CNPJ 63.090.902/0001-86<br>Conteúdo informativo, que não substitui atendimento psicológico.</div></footer>`;
 
 function pageShell({ title, desc, url, image, ld, body, type = "article", noindex = false }) {
@@ -503,7 +503,7 @@ function renderIndex(allPosts) {
         : isNews
         ? `<span class="bl-th bl-th-news"><b>ruído silencioso</b><i>newsletter</i></span>`
         : `<span class="bl-th"><img loading="lazy" src="https://i.ytimg.com/vi/${p.videoId}/mqdefault.jpg" alt=""></span>`;
-      return `<li><a class="bl-row" href="/blog/${p.slug}">${thumb}<span class="bl-tx"><span class="t">${esc(p.text.titulo)}</span><span class="s">${esc(p.text.resumo)}</span><span class="m">Hugo César<em>·</em><time datetime="${p.published}">${dateBR(p.published)}</time><em>·</em>${isNews ? "Newsletter" : "Vídeo"}</span></span></a></li>`;
+      return `<li><a class="bl-row" href="/blog/${p.slug}">${thumb}<span class="bl-tx"><span class="k">${isNews ? "newsletter" : "vídeo"}</span><span class="t">${esc(p.text.titulo)}</span><span class="s">${esc(p.text.resumo)}</span><span class="m">Hugo César<em>·</em><time datetime="${p.published}">${dateBR(p.published)}</time></span></span></a></li>`;
     })
     .join("\n");
   const desc = "Textos e vídeos de Hugo César, psicólogo clínico, sobre psicoterapia, saúde mental e psicologia baseada em evidências.";
@@ -529,9 +529,9 @@ function renderIndex(allPosts) {
       },
     ],
   };
-  const body = `<p class="bl-crumb"><a href="/">Início</a> / Blog</p>
-<h1>Blog</h1>
-<p class="bl-meta">Textos baseados nos meus vídeos, sobre psicoterapia e saúde mental. Por ${AUTHOR.name}, psicólogo clínico (${AUTHOR.crp}).</p>
+  const body = `<section class="bl-hero"><p class="eyebrow">blog</p>
+<h1>Textos para pensar a vida com mais clareza</h1>
+<p class="bl-sub">Reflexões sobre psicoterapia e saúde mental, a partir dos meus vídeos e da newsletter Ruído Silencioso. Por ${AUTHOR.name}, psicólogo clínico (${AUTHOR.crp}).</p></section>
 <ul class="bl-list">
 ${items || "<li>Em breve, os primeiros textos.</li>"}
 </ul>`;
