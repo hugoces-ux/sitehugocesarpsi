@@ -327,7 +327,7 @@ const isThin = (p) => (p.html ? plain(p.html).length < 700 : !p.transcript && te
 // ---------- 3) Páginas ----------
 const HEAD_FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">`;
 
-const header = `<header class="bl-head"><div class="bl-head-in"><a class="bl-logo" href="/">Hugo César</a><nav class="bl-nav"><a href="/blog">Blog</a><a href="/">Voltar ao site</a></nav></div></header>`;
+const header = `<header class="bl-head"><div class="bl-head-in"><a class="bl-logo" href="/">Hugo César</a><nav class="bl-nav"><a href="/blog">Blog</a><a href="/sobre">Sobre</a><a href="/">Voltar ao site</a></nav></div></header>`;
 const footer = `<footer class="bl-foot"><div class="bl-wrap">© ${new Date().getFullYear()} Hugo César. HC Gestão e Serviços de Psicologia e Saúde Mental · CNPJ 63.090.902/0001-86<br>Conteúdo informativo, que não substitui atendimento psicológico.</div></footer>`;
 
 function pageShell({ title, desc, url, image, ld, body, type = "article", noindex = false }) {
