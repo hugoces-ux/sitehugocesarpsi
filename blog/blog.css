@@ -59,3 +59,4 @@ details p{ color:var(--ink-soft); font-size:15px; }
 .bl-tx .m em{ font-style:normal; margin:0 8px; opacity:.6; }
 @media (max-width:700px){ .bl-row{ grid-template-columns:1fr; gap:14px; padding:20px 0; } .bl-tx .t{ font-size:23px; } }
 body:has(.bl-wide) .bl-head-in{ max-width:980px; }
+.bl-cover{ margin:0 0 30px; } .bl-cover img{ width:100%; height:auto; display:block; border-radius:4px; }

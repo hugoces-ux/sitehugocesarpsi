@@ -160,6 +160,7 @@ function parseSubstack(xml) {
       link,
       published: new Date(get(/<pubDate>([^<]+)<\/pubDate>/)).toISOString(),
       html,
+      image: decodeXml((it.match(/<enclosure[^>]*url="([^"]+)"/) || [])[1] || ""),
     };
   });
 }
@@ -385,6 +386,7 @@ function renderNewsletter(post) {
       publisher: { "@id": AUTHOR.id },
       isPartOf: { "@type": "Blog", "@id": SITE + "/blog#blog", name: "Blog de Hugo César", url: SITE + "/blog" },
       sameAs: post.link,
+      ...(post.image ? { image: post.image } : {}),
       articleBody: plain(post.html).slice(0, 5000),
     },
     {
@@ -400,13 +402,13 @@ function renderNewsletter(post) {
 <article>
 <h1>${esc(t.titulo)}</h1>
 <p class="bl-meta">Newsletter Ruído Silencioso · Por ${AUTHOR.name}, psicólogo clínico (${AUTHOR.crp}) · <time datetime="${post.published}">${dateBR(post.published)}</time></p>
-<div class="bl-news">
+${post.image ? `<figure class="bl-cover"><img src="${esc(post.image)}" alt="${esc(t.titulo)}"></figure>\n` : ""}<div class="bl-news">
 ${post.html}
 </div>
 <div class="bl-cta"><p>Receba as próximas edições da newsletter Ruído Silencioso por e-mail, ou converse comigo em psicoterapia (adolescentes 16+ e adultos, 100% online).</p><a href="https://ruidosilencioso.substack.com/" rel="noopener">Assinar a newsletter</a> <a href="https://forms.gle/FozsHnwTb6gfpxmg8" rel="noopener">Psicoterapia comigo</a></div>
 <p class="bl-note">Este conteúdo é informativo e não substitui avaliação ou acompanhamento com um profissional. <a href="${post.link}" rel="noopener">Ver a edição original no Substack</a>.</p>
 </article>`;
-  return pageShell({ title: `${t.titulo} | Hugo César`, desc, url, image: `${SITE.replace("://", "://www.")}/og-image.jpg`, ld: { "@context": "https://schema.org", "@graph": graph }, body, noindex: isThin(post) });
+  return pageShell({ title: `${t.titulo} | Hugo César`, desc, url, image: post.image || `${SITE.replace("://", "://www.")}/og-image.jpg`, ld: { "@context": "https://schema.org", "@graph": graph }, body, noindex: isThin(post) });
 }
 
 function renderPost(post) {
@@ -496,7 +498,9 @@ function renderIndex(allPosts) {
   const items = posts
     .map((p) => {
       const isNews = p.source === "substack";
-      const thumb = isNews
+      const thumb = isNews && p.image
+        ? `<span class="bl-th"><img loading="lazy" src="${esc(p.image)}" alt=""></span>`
+        : isNews
         ? `<span class="bl-th bl-th-news"><b>ruído silencioso</b><i>newsletter</i></span>`
         : `<span class="bl-th"><img loading="lazy" src="https://i.ytimg.com/vi/${p.videoId}/mqdefault.jpg" alt=""></span>`;
       return `<li><a class="bl-row" href="/blog/${p.slug}">${thumb}<span class="bl-tx"><span class="t">${esc(p.text.titulo)}</span><span class="s">${esc(p.text.resumo)}</span><span class="m">Hugo César<em>·</em><time datetime="${p.published}">${dateBR(p.published)}</time><em>·</em>${isNews ? "Newsletter" : "Vídeo"}</span></span></a></li>`;
