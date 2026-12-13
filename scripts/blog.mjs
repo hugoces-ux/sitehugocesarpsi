@@ -611,6 +611,7 @@ for (const n of newsletters) {
   const existing = posts.find((p) => p.id === n.id);
   if (existing) {
     // mantém o texto atualizado caso a edição tenha sido corrigida no Substack
+    if (n.image && existing.image !== n.image) existing.image = n.image;
     if (existing.html !== n.html && n.html) { existing.html = n.html; existing.text = newsletterText(existing); existing.updated = new Date().toISOString(); }
     continue;
   }
