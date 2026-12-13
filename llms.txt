@@ -26,6 +26,16 @@
 <!-- blog:start -->
 ## Blog
 - [Blog de Hugo César](https://hugocesarpsi.com.br/blog): textos e vídeos sobre psicoterapia e saúde mental.
+- [Como lidar com dias ruins sem buscar soluções imediatas](https://hugocesarpsi.com.br/blog/como-lidar-com-dias-ruins-sem-buscar-solucoes-imediatas): Dias difíceis e imprevistos acontecem na rotina de qualquer pessoa. O ponto central é a forma como se vivencia esse momento, sem tentar
+- [Três reflexões sobre valores, esquiva e a forma como você se trata](https://hugocesarpsi.com.br/blog/tres-reflexoes-sobre-valores-esquiva-e-a-forma-como-voce-se-trata): No consultório, é comum observar como certos temas se repetem e impactam o cotidiano. Refletir sobre os próprios valores, sobre o que se
+- [Por que não comparar sua vida e relacionamentos com os de outros](https://hugocesarpsi.com.br/blog/por-que-nao-comparar-sua-vida-e-relacionamentos-com-os-de-outros): Tentar aplicar padrões de vida e relacionamentos vistos nas redes sociais pode prejudicar a sua própria rotina. Cada pessoa possui valores,
+- [Como entender e lidar com a timidez e a ansiedade social](https://hugocesarpsi.com.br/blog/como-entender-e-lidar-com-a-timidez-e-a-ansiedade-social): A timidez é entendida como um traço de personalidade, enquanto a ansiedade social envolve prejuízos mais graves nas relações. Para lidar
+- [Como momentos difíceis e erros moldam quem somos](https://hugocesarpsi.com.br/blog/como-momentos-dificeis-e-erros-moldam-quem-somos): Os momentos difíceis e os erros ao longo da vida funcionam como oportunidades para reconhecer o que é realmente importante. Em vez de
+- [O impacto do modo defensivo nos relacionamentos](https://hugocesarpsi.com.br/blog/o-impacto-do-modo-defensivo-nos-relacionamentos): Entrar no modo defensivo diante de perguntas simples do dia a dia pode prejudicar a comunicação entre o casal. Essa reação ocorre quando
+- [O sentimento de estar desperdiçando a vida aos 20 anos](https://hugocesarpsi.com.br/blog/o-sentimento-de-estar-desperdicando-a-vida-aos-20-anos): A sensação de desperdiçar a vida costuma surgir da comparação injusta com os outros e da cobrança por conquistas grandiosas contínuas.
+- [Como a atenção aos pensamentos afeta o cotidiano](https://hugocesarpsi.com.br/blog/como-a-atencao-aos-pensamentos-afeta-o-cotidiano): O direcionamento do olhar para problemas ou falhas faz com que essas dificuldades se tornem mais visíveis na rotina. Direcionar atenção a
+- [Por que adultos enfrentam dificuldades para ter hobbies?](https://hugocesarpsi.com.br/blog/por-que-adultos-enfrentam-dificuldades-para-ter-hobbies): A cobrança por produtividade e desempenho transformou momentos de lazer em obrigações. Muitas pessoas deixam de praticar hobbies porque
+- [Sentindo-se atrasado aos 20 e poucos anos](https://hugocesarpsi.com.br/blog/sentindo-se-atrasado-aos-20-e-poucos-anos): Sentir-se perdido ou atrasado aos 20 e poucos anos e algo comum diante das expectativas criadas ao longo da vida. A rotina atual exige
 <!-- blog:end -->
 
 ## Aviso
