@@ -356,7 +356,7 @@ ${HEAD_FONTS}
 </head>
 <body>
 ${header}
-<main class="bl-wrap">
+<main class="bl-wrap${type === "website" ? " bl-wide" : ""}">
 ${body}
 </main>
 ${footer}
@@ -494,9 +494,13 @@ function renderIndex(allPosts) {
   const posts = allPosts.filter((p) => !isThin(p));
   const url = `${SITE}/blog`;
   const items = posts
-    .map(
-      (p) => `<li><time datetime="${p.published}">${p.source === "substack" ? "Newsletter · " : "Vídeo · "}${dateBR(p.published)}</time><a class="t" href="/blog/${p.slug}">${esc(p.text.titulo)}</a><p>${esc(p.text.resumo)}</p></li>`
-    )
+    .map((p) => {
+      const isNews = p.source === "substack";
+      const thumb = isNews
+        ? `<span class="bl-th bl-th-news"><b>ruído silencioso</b><i>newsletter</i></span>`
+        : `<span class="bl-th"><img loading="lazy" src="https://i.ytimg.com/vi/${p.videoId}/mqdefault.jpg" alt=""></span>`;
+      return `<li><a class="bl-row" href="/blog/${p.slug}">${thumb}<span class="bl-tx"><span class="t">${esc(p.text.titulo)}</span><span class="s">${esc(p.text.resumo)}</span><span class="m">Hugo César<em>·</em><time datetime="${p.published}">${dateBR(p.published)}</time><em>·</em>${isNews ? "Newsletter" : "Vídeo"}</span></span></a></li>`;
+    })
     .join("\n");
   const desc = "Textos e vídeos de Hugo César, psicólogo clínico, sobre psicoterapia, saúde mental e psicologia baseada em evidências.";
   const ld = {
