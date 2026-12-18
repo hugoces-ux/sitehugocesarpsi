@@ -367,6 +367,24 @@ ${footer}
 }
 
 
+
+let ALL_POSTS = [];
+const STOP = new Set("de da do das dos a o as os e em um uma para por com que se na no nas nos ao aos como mais menos sua seu suas seus voce vocês ser sobre entre quando porque pelo pela isso essa esse sem ou ja não nao mas ate aos".split(" "));
+const toks = (str) => new Set(String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3 && !STOP.has(w)));
+function postTitle(p) { return p.text?.titulo || p.title; }
+function relatedBlock(post) {
+  const mine = toks(postTitle(post) + " " + (post.text?.resumo || ""));
+  const scored = ALL_POSTS.filter((o) => o.slug !== post.slug && !isThin(o)).map((o) => {
+    const t = toks(postTitle(o) + " " + (o.text?.resumo || ""));
+    let n = 0; for (const w of mine) if (t.has(w)) n++;
+    return { o, n, d: Math.abs(new Date(o.published) - new Date(post.published)) };
+  }).sort((a, b) => b.n - a.n || a.d - b.d).slice(0, 3);
+  if (!scored.length) return "";
+  const li = scored.map(({ o }) => `<li><a href="/blog/${o.slug}">${esc(postTitle(o))}</a></li>`).join("\n");
+  return `<nav class="bl-related" aria-label="Leia também"><h2>Leia também</h2>\n<ul>\n${li}\n</ul></nav>`;
+}
+const SOBRE_LINE = `<p class="bl-about">Quer saber mais sobre quem escreve? Veja a <a href="/sobre">formação e a forma de trabalho do psicólogo Hugo César</a> e como funciona a <a href="/#faq">psicoterapia online para adolescentes e adultos</a>.</p>`;
+
 function renderNewsletter(post) {
   const url = `${SITE}/blog/${post.slug}`;
   const t = post.text;
@@ -405,6 +423,8 @@ function renderNewsletter(post) {
 ${post.image ? `<figure class="bl-cover"><img src="${esc(post.image)}" alt="${esc(t.titulo)}"></figure>\n` : ""}<div class="bl-news">
 ${post.html}
 </div>
+${relatedBlock(post)}
+${SOBRE_LINE}
 <div class="bl-cta"><p>Receba as próximas edições da newsletter Ruído Silencioso por e-mail, ou converse comigo em psicoterapia (adolescentes 16+ e adultos, 100% online).</p><a href="https://ruidosilencioso.substack.com/" rel="noopener">Assinar a newsletter</a> <a href="https://forms.gle/FozsHnwTb6gfpxmg8" rel="noopener">Psicoterapia comigo</a></div>
 <p class="bl-note">Este conteúdo é informativo e não substitui avaliação ou acompanhamento com um profissional. <a href="${post.link}" rel="noopener">Ver a edição original no Substack</a>.</p>
 </article>`;
@@ -485,6 +505,8 @@ function renderPost(post) {
 ${corpo}
 ${faq}
 ${transcript}
+${relatedBlock(post)}
+${SOBRE_LINE}
 <div class="bl-cta"><p>Quer conversar sobre isso em psicoterapia? Atendo adolescentes (16+) e adultos, 100% online.</p><a href="https://forms.gle/FozsHnwTb6gfpxmg8" rel="noopener">Psicoterapia comigo</a></div>
 <p class="bl-note">Este conteúdo é informativo e não substitui avaliação ou acompanhamento com um profissional. <a href="https://www.youtube.com/watch?v=${post.videoId}" rel="noopener">Ver o vídeo original no YouTube</a>.</p>
 </article>`;
@@ -552,6 +574,7 @@ function replaceBlock(file, start, end, content) {
 }
 
 function build(allPosts) {
+  ALL_POSTS = allPosts;
   const posts = allPosts.filter((p) => !isThin(p));
   fs.mkdirSync(path.join(ROOT, "blog"), { recursive: true });
   for (const p of allPosts) {

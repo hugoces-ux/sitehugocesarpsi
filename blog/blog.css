@@ -113,3 +113,10 @@ main.bl-wrap{ padding-top:0; }
 @media (max-width:640px){ .bl-pill nav a{ padding:8px 8px; font-size:13px; } .bl-pill nav a:nth-child(2){ display:none; } .bl-hero,.so-hero{ padding-top:130px; } }
 
 body{ overflow-x:clip; }
+
+.bl-related{ margin:46px 0 0; padding-top:26px; border-top:1px solid rgba(42,29,19,.15); }
+.bl-related h2{ font-size:20px; margin:0 0 12px; }
+.bl-related ul{ margin:0; padding-left:20px; } .bl-related li{ margin:7px 0; }
+.bl-about{ font-size:15px; color:var(--ink-soft); margin:22px 0 0; }
+.bl-about a,.bl-related a{ text-decoration:underline; text-underline-offset:3px; }
+.so .bl-related,.so .bl-about{ max-width:760px; }
