@@ -37,4 +37,10 @@ jobs:
           else
             git commit -m "blog: novos conteúdos"
             git push
+            echo "MUDOU=1" >> "$GITHUB_ENV"
           fi
+
+      - name: Avisar o Bing (IndexNow)
+        if: env.MUDOU == '1' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: node scripts/indexnow.mjs
